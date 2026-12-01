@@ -666,26 +666,34 @@
       .trim();
   }
 
-  function renderGlossary() {
+  function getFilteredGlossary() {
     const q = (state.glossaryQuery || '').trim().toLowerCase();
-    const helps = (state.data.systems.helpDocs || []).filter(h => {
+    return (state.data.systems.helpDocs || []).filter(h => {
       const title = String(h.title ?? '');
       const body = cleanHelpDocText(h.desc ?? h.doc ?? '');
       return !q || title.toLowerCase().includes(q) || body.toLowerCase().includes(q);
     });
+  }
+
+  function renderGlossaryItems(helps) {
+    return helps.map(h => `
+      <div class="skill-item">
+        <div style="font-weight:700;font-size:13px;color:var(--text-muted);margin-bottom:4px;">${esc(h.title)}</div>
+        <div style="font-size:13.5px;color:var(--text-sub);white-space:pre-line;">${esc(cleanHelpDocText(h.desc ?? h.doc ?? ''))}</div>
+      </div>
+    `).join('') || '<p style="color:var(--text-muted);">該当する仕様ヘルプがありません。</p>';
+  }
+
+  function renderGlossary() {
+    const helps = getFilteredGlossary();
     return `
       <div class="breadcrumb"><button data-nav="home">トップ</button> / <span>データベース</span> / <span>公式ヘルプ仕様</span></div>
-      <h1 style="margin:0 0 8px;font-size:24px;">公式ヘルプ仕様 (${helps.length}件)</h1>
+      <h1 style="margin:0 0 8px;font-size:24px;">公式ヘルプ仕様 (<span id="glossary-count">${helps.length}</span>件)</h1>
       <div class="filter-strip" style="margin-bottom:14px;">
         <input type="search" class="clean-input" id="glossary-search" style="flex:1;min-width:220px;" placeholder="キーワードで検索（例: 凍結、シールド、煌霊、召喚）..." value="${esc(state.glossaryQuery || '')}">
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        ${helps.map(h => `
-          <div class="skill-item">
-            <div style="font-weight:700;font-size:13px;color:var(--text-muted);margin-bottom:4px;">${esc(h.title)}</div>
-            <div style="font-size:13.5px;color:var(--text-sub);white-space:pre-line;">${esc(cleanHelpDocText(h.desc ?? h.doc ?? ''))}</div>
-          </div>
-        `).join('') || '<p style="color:var(--text-muted);">該当する仕様ヘルプがありません。</p>'}
+      <div id="glossary-list" style="display:flex;flex-direction:column;gap:10px;">
+        ${renderGlossaryItems(helps)}
       </div>
     `;
   }
@@ -976,7 +984,20 @@
     bindCopyButtons(root);
     root.querySelectorAll('[data-glossary-tab]').forEach(b => { b.onclick = () => { state.glossaryTab = b.dataset.glossaryTab; render(); }; });
     const gSearch = document.getElementById('glossary-search');
-    if (gSearch) gSearch.oninput = (e) => { state.glossaryQuery = e.target.value; render(); const el = document.getElementById('glossary-search'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+    if (gSearch) {
+      let composing = false;
+      const updateGlossaryListOnly = () => {
+        state.glossaryQuery = gSearch.value;
+        const helps = getFilteredGlossary();
+        const listEl = document.getElementById('glossary-list');
+        const cntEl = document.getElementById('glossary-count');
+        if (listEl) listEl.innerHTML = renderGlossaryItems(helps);
+        if (cntEl) cntEl.textContent = String(helps.length);
+      };
+      gSearch.addEventListener('compositionstart', () => { composing = true; });
+      gSearch.addEventListener('compositionend', () => { composing = false; updateGlossaryListOnly(); });
+      gSearch.addEventListener('input', () => { if (!composing) updateGlossaryListOnly(); });
+    }
     root.querySelectorAll('[data-sys-filter]').forEach(b => { b.onclick = () => { state[b.dataset.sysFilter] = b.dataset.val; render(); }; });
     root.querySelectorAll('[data-char-tab]').forEach(b => { b.onclick = () => { state.charTab = b.dataset.charTab; render(); }; });
     root.querySelectorAll('[data-awk]').forEach(b => { b.onclick = () => { state.charAwakened = b.dataset.awk === '1'; render(); }; });
