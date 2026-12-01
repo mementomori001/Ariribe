@@ -659,9 +659,20 @@
     `;
   }
 
+  function cleanHelpDocText(s) {
+    return String(s ?? '')
+      .replace(/\\?<br\s*\/?>/gi, '\n')
+      .replace(/<\/?(?:color|outline|b|i|size)(?:=[^>]*)?>/gi, '')
+      .trim();
+  }
+
   function renderGlossary() {
     const q = (state.glossaryQuery || '').trim().toLowerCase();
-    const helps = (state.data.systems.helpDocs || []).filter(h => !q || h.title.toLowerCase().includes(q) || h.doc.toLowerCase().includes(q));
+    const helps = (state.data.systems.helpDocs || []).filter(h => {
+      const title = String(h.title ?? '');
+      const body = cleanHelpDocText(h.desc ?? h.doc ?? '');
+      return !q || title.toLowerCase().includes(q) || body.toLowerCase().includes(q);
+    });
     return `
       <div class="breadcrumb"><button data-nav="home">トップ</button> / <span>データベース</span> / <span>公式ヘルプ仕様</span></div>
       <h1 style="margin:0 0 8px;font-size:24px;">公式ヘルプ仕様 (${helps.length}件)</h1>
@@ -672,7 +683,7 @@
         ${helps.map(h => `
           <div class="skill-item">
             <div style="font-weight:700;font-size:13px;color:var(--text-muted);margin-bottom:4px;">${esc(h.title)}</div>
-            <div style="font-size:13.5px;color:var(--text-sub);white-space:pre-line;">${esc(h.doc)}</div>
+            <div style="font-size:13.5px;color:var(--text-sub);white-space:pre-line;">${esc(cleanHelpDocText(h.desc ?? h.doc ?? ''))}</div>
           </div>
         `).join('') || '<p style="color:var(--text-muted);">該当する仕様ヘルプがありません。</p>'}
       </div>
