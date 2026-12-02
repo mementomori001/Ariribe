@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-11-25",
+    "updatedAt": "2026-12-02",
     "total": 699,
     "languages": [
       {
@@ -3540,7 +3540,7 @@
       "category": "神装備",
       "sub": "4部位",
       "ja": "鎮魂の神力･風",
-      "ko": "진혼의 신력·풍",
+      "ko": "진혼의 신력·바람",
       "en": "Repressive Power: Wind",
       "zh": "鎮魂神力･風",
       "linkView": "divineEquips"
@@ -3550,7 +3550,7 @@
       "category": "神装備",
       "sub": "4部位",
       "ja": "幻海の神力･水",
-      "ko": "환해의 신력·수",
+      "ko": "환해의 신력·물",
       "en": "Sea God Power: Water",
       "zh": "幻海神力･水",
       "linkView": "divineEquips"
@@ -3560,7 +3560,7 @@
       "category": "神装備",
       "sub": "4部位",
       "ja": "災厄の神力･地",
-      "ko": "재액의 신력·지",
+      "ko": "재액의 신력·땅",
       "en": "Calamitous Power: Earth",
       "zh": "災厄神力･地",
       "linkView": "divineEquips"
@@ -3570,7 +3570,7 @@
       "category": "神装備",
       "sub": "4部位",
       "ja": "破滅の神力･火",
-      "ko": "파멸의 신력·화",
+      "ko": "파멸의 신력·불",
       "en": "Ruinous Power: Fire",
       "zh": "毀滅神力･火",
       "linkView": "divineEquips"
@@ -3580,7 +3580,7 @@
       "category": "神装備",
       "sub": "4部位",
       "ja": "裂地の力･地",
-      "ko": "대지 균열의 힘·지",
+      "ko": "대지 균열의 힘·땅",
       "en": "Earthshatter: Earth",
       "zh": "裂地之力･地",
       "linkView": "divineEquips"
