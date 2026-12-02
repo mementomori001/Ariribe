@@ -924,6 +924,90 @@ def update_spirits(systems: dict, b_shenshu: bytes, loc: dict) -> int:
     return added
 
 
+def update_kourei(systems: dict, b_yl: bytes, loc: dict) -> int:
+    RARITY_BY_PREFIX = {"3": "SR", "4": "SSR", "5": "UR", "6": "UR+", "7": "SP"}
+    kourei = systems.setdefault("kourei", [])
+    by_name = {_norm_name(k.get("name")): k for k in kourei if k.get("name")}
+
+    def collect_levels(prefix: str, yid: str) -> list:
+        pat = re.compile(rf"^{re.escape(prefix)}_{re.escape(yid)}_(\d+)$")
+        items = []
+        for k, v in loc.items():
+            m = pat.match(k)
+            if m:
+                txt = _strip_tags(v).strip()
+                if txt:
+                    items.append((int(m.group(1)), txt))
+        items.sort(key=lambda x: x[0])
+        return [{"level": lv, "desc_ja": txt} for lv, txt in items]
+
+    seen = set()
+    changed = 0
+    for m in re.finditer(rb"yl_name_(\d+)", b_yl):
+        klen = b_yl[m.start() - 1]
+        nkey = b_yl[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
+        if not nkey.startswith("yl_name_"):
+            continue
+        yid = nkey[len("yl_name_") :]
+        if not yid.isdigit() or yid in seen:
+            continue
+        seen.add(yid)
+        name_ja = _strip_tags(loc.get(nkey, "")).strip()
+        if not name_ja or "テスト" in name_ja:
+            continue
+
+        rarity_base = RARITY_BY_PREFIX.get(yid[0], "UR")
+        td_ja = _strip_tags(loc.get(f"yl_td_{yid}", "")).strip()
+        rarity_str = f"{rarity_base} ({td_ja})" if td_ja else rarity_base
+        desc_ja = _strip_tags(loc.get(f"yl_intr_{yid}", "")).strip()
+
+        skill_names = {
+            slot: _strip_tags(loc.get(f"{yid}_{slot}_name", "")).strip()
+            for slot in ["pg", "yhj", "bd", "xm", "pzzy"]
+        }
+        names_list = [v for v in [skill_names["pg"], skill_names["yhj"], skill_names["bd"], skill_names["xm"], skill_names["pzzy"]] if v]
+        note_ja = (f"【スキル】{' / '.join(names_list)}\n{desc_ja}" if names_list and desc_ja else desc_ja)
+
+        pg_levels = collect_levels("yl_pg_intr", yid)
+        yhj_levels = collect_levels("yl_yhj_intr", yid)
+        bd_levels = collect_levels("yl_bd_intr", yid)
+        xm_levels = collect_levels("yl_xm_intr", yid)
+
+        entry = {
+            "name": name_ja,
+            "rarity": rarity_str,
+            "note": note_ja,
+            "desc": desc_ja,
+            "skillNames": skill_names,
+            "pgLevels": pg_levels,
+            "yhjLevels": yhj_levels,
+            "bdLevels": bd_levels,
+            "xmLevels": xm_levels,
+        }
+
+        norm = _norm_name(name_ja)
+        if norm not in by_name:
+            kourei.append(entry)
+            by_name[norm] = entry
+            changed += 1
+            print(f"Added new kourei: {name_ja} ({rarity_str})")
+        else:
+            existing = by_name[norm]
+            # 既存エントリの不足・更新分を反映
+            updated_existing = False
+            for fld in ["rarity", "note", "desc", "skillNames", "pgLevels", "yhjLevels", "bdLevels", "xmLevels"]:
+                if entry[fld] and entry[fld] != existing.get(fld):
+                    # レベル配列は既存の件数以上ある場合のみ更新
+                    if isinstance(entry[fld], list) and len(entry[fld]) < len(existing.get(fld) or []):
+                        continue
+                    existing[fld] = entry[fld]
+                    updated_existing = True
+            if updated_existing:
+                changed += 1
+                print(f"Updated kourei: {name_ja}")
+    return changed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build-id", default="", help="G123 ビルド番号 (空なら自動検出/既定84237)")
@@ -1020,6 +1104,13 @@ def main():
         n_sp_art = update_spirits(systems, b_shenshu, loc)
         if n_sp_art:
             print(f"Added {n_sp_art} new spirits.")
+            changed = True
+
+    b_yl = load_bin("yingling", bin_map, build_id, args.local_dir)
+    if b_yl:
+        n_yl = update_kourei(systems, b_yl, loc)
+        if n_yl:
+            print(f"Updated kourei: {n_yl} entries.")
             changed = True
 
     if changed:
