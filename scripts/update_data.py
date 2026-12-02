@@ -1008,6 +1008,84 @@ def update_kourei(systems: dict, b_yl: bytes, loc: dict) -> int:
     return changed
 
 
+
+
+def update_divine_equips(systems: dict, loc: dict) -> int:
+    equips_list = systems.setdefault("divineEquips", [])
+    by_id = {str(d.get("id")): d for d in equips_list if d.get("id") is not None}
+
+    set_ids = sorted(
+        [k[len("divine_set_name_"):] for k in loc if k.startswith("divine_set_name_")],
+        key=lambda x: (0, int(x)) if x.isdigit() else (1, x),
+    )
+    changed = 0
+    for sid in set_ids:
+        name = _strip_tags_flat(loc.get(f"divine_set_name_{sid}", ""))
+        if not name:
+            continue
+
+        equip_pairs = []
+        eq_prefix = f"divine_equip_{sid}"
+        for k, v in loc.items():
+            if k.startswith(eq_prefix):
+                suf = k[len(eq_prefix):]
+                if suf.isdigit():
+                    equip_pairs.append((int(suf), _strip_tags_flat(v)))
+        equip_pairs.sort(key=lambda x: x[0])
+        equips = [v for _, v in equip_pairs]
+
+        skills = []
+        sk_prefix = f"divine_skill_doc_{sid}"
+        for k, v in loc.items():
+            if k.startswith(sk_prefix):
+                suf = k[len(sk_prefix):]
+                if suf.isdigit():
+                    skills.append({"lv": int(suf), "desc": _strip_tags_flat(v)})
+        skills.sort(key=lambda x: x["lv"])
+
+        tequans = []
+        tq_prefix = f"divine_tequan_doc_{sid}"
+        for k, v in loc.items():
+            if k.startswith(tq_prefix):
+                suf = k[len(tq_prefix):]
+                if suf.isdigit():
+                    tequans.append({"lv": int(suf), "desc": _strip_tags_flat(v)})
+        tequans.sort(key=lambda x: x["lv"])
+
+        summary = skills[-1]["desc"] if skills else ""
+
+        new_obj = {
+            "id": str(sid),
+            "name": name,
+            "equips": equips,
+            "skills": skills,
+            "summary": summary,
+        }
+        if tequans:
+            new_obj["tequans"] = tequans
+
+        cur = by_id.get(str(sid))
+        if cur is None:
+            equips_list.append(new_obj)
+            by_id[str(sid)] = new_obj
+            changed += 1
+            print(f"Added divineEquip: {sid} {name}")
+        else:
+            if (
+                cur.get("name") != new_obj["name"]
+                or cur.get("equips") != new_obj["equips"]
+                or cur.get("skills") != new_obj["skills"]
+                or cur.get("summary") != new_obj["summary"]
+                or cur.get("tequans", []) != new_obj.get("tequans", [])
+            ):
+                cur.clear()
+                cur.update(new_obj)
+                changed += 1
+                print(f"Updated divineEquip: {sid} {name}")
+
+    return changed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build-id", default="", help="G123 ビルド番号 (空なら自動検出/既定84237)")
@@ -1105,6 +1183,11 @@ def main():
         if n_sp_art:
             print(f"Added {n_sp_art} new spirits.")
             changed = True
+
+    n_div = update_divine_equips(systems, loc)
+    if n_div:
+        print(f"Updated divineEquips: {n_div} entries.")
+        changed = True
 
     b_yl = load_bin("yingling", bin_map, build_id, args.local_dir)
     if b_yl:
