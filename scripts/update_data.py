@@ -228,43 +228,77 @@ def update_sp_jj(chars: list, b_jj: bytes, loc: dict) -> int:
     for cid, lst in by_char.items():
         lst.sort(key=lambda x: x["lv"])
 
-    # Fallback: also scan loc directly for hero_jj_jj_des_<hid5><lv> (e.g. 675031..6750310)
-    for dkey, des_ja in loc.items():
-        if not dkey.startswith("hero_jj_jj_des_"):
-            continue
-        code = dkey[len("hero_jj_jj_des_") :]
-        if not code.isdigit() or len(code) < 6 or code in jj_jj_seen:
-            continue
-        jj_jj_seen.add(code)
-        if not des_ja:
-            continue
-        pref = code[:5]
-        lv_str = code[5:]
-        cid = f"hero-{pref}"
-        if cid not in char_ids:
-            continue
-        lv_num = int(lv_str)
-        lst = by_char.setdefault(cid, [])
-        if all(item["lv"] != lv_num for item in lst):
-            lst.append({"lv": lv_num, "desc": des_ja})
-        else:
-            for item in lst:
-                if item["lv"] == lv_num:
-                    item["desc"] = des_ja
-                    break
-
-    for cid, lst in by_char.items():
-        lst.sort(key=lambda x: x["lv"])
-
     if unmapped:
         print(f"Unmapped hero_jj entries ({len(unmapped)}): {unmapped[:10]}")
 
     updated = 0
     for c in chars:
-        if c.get("id") in by_char and (c.get("rarity") == "SP" or any(k.startswith(f"hero_jj_jj_des_{c.get('id', '').replace('hero-', '')}") for k in jj_jj_seen)):
+        if c.get("rarity") == "SP" and c.get("id") in by_char:
             new_ev = by_char[c["id"]]
             if len(new_ev) >= len(c.get("evolutions") or []) and new_ev != c.get("evolutions"):
                 c["evolutions"] = new_ev
+                updated += 1
+    return updated
+
+
+def update_sp_jh(chars: list, b_jh: bytes, loc: dict) -> int:
+    PREF_ID_MAP = {
+        "67501": "hero-67501",
+        "67301": "hero-1765",
+        "67201": "hero-67201",
+        "67101": "hero-1565",
+        "67502": "hero-1966",
+    }
+    char_ids = {c.get("id") for c in chars}
+    sp_chars = [c for c in chars if c.get("rarity") == "SP" and c.get("name")]
+
+    seen = set()
+    by_char = {}
+    for m in re.finditer(rb"hero_jh_skill_name_(\d+)", b_jh):
+        klen = b_jh[m.start() - 1]
+        nkey = b_jh[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
+        if not nkey.startswith("hero_jh_skill_name_"):
+            continue
+        sid_str = nkey[len("hero_jh_skill_name_") :]
+        if not sid_str.isdigit() or sid_str in seen:
+            continue
+        seen.add(sid_str)
+        name_ja = _strip_tags(loc.get(nkey, "")).strip()
+        des_ja = _strip_tags(loc.get(f"hero_jh_skill_des_{sid_str}", "")).strip()
+        if not name_ja or not des_ja:
+            continue
+
+        sid = int(sid_str)
+        cid = None
+        if 1 <= sid <= 5:
+            cid = "hero-67501"
+        elif 6 <= sid <= 10:
+            cid = "hero-1765"
+        elif 11 <= sid <= 15:
+            cid = "hero-67201"
+        elif 16 <= sid <= 20:
+            cid = "hero-1565"
+        elif len(sid_str) >= 6:
+            pref = sid_str[:5]
+            if f"hero-{pref}" in char_ids:
+                cid = f"hero-{pref}"
+            elif pref in PREF_ID_MAP and PREF_ID_MAP[pref] in char_ids:
+                cid = PREF_ID_MAP[pref]
+            else:
+                for c in sp_chars:
+                    if c["name"] in des_ja:
+                        cid = c["id"]
+                        break
+        if not cid:
+            continue
+        by_char.setdefault(cid, []).append((sid, {"name": name_ja, "desc": des_ja}))
+
+    updated = 0
+    for c in chars:
+        if c.get("rarity") == "SP" and c.get("id") in by_char:
+            items = [x[1] for x in sorted(by_char[c["id"]], key=lambda x: x[0])]
+            if len(items) >= len(c.get("inheritance") or []) and items != c.get("inheritance"):
+                c["inheritance"] = items
                 updated += 1
     return updated
 
@@ -368,26 +402,17 @@ def _parse_heroskill_map(b_skill: bytes, loc: dict) -> dict:
         "activename", "passive1name", "passive2name", "passive3name", "passive4name",
     ]
     out = {}
-    headers_by_pos = {}
-    for hm in re.finditer(rb"\x00{8,}\xc0", b_skill):
+    headers = list(re.finditer(rb"\x00{8,}\xc0", b_skill))
+    for h_idx, hm in enumerate(headers):
         pos = hm.end()
-        if pos + 4 <= len(b_skill):
-            hid = (
-                ((b_skill[pos + 1] & 0x3F) << 16) | (b_skill[pos + 2] << 8) | b_skill[pos + 3]
-                if (b_skill[pos] == 0xF0 and (b_skill[pos + 1] & 0xC0) == 0xC0)
-                else _decode_id_before_len(b_skill, pos + 2)
-            )
-            headers_by_pos[pos] = hid
-    for m in re.finditer(rb"([\xc1-\xcf]..)[\x01-\x0f]\x01\x01\xf0", b_skill):
-        b = m.group(1)
-        headers_by_pos.setdefault(m.start(), ((b[0] & 0x3F) << 16) | (b[1] << 8) | b[2])
-    for m in re.finditer(rb"([\x80-\xbf].)[\x01-\x0f]\x01\x01[\xd0-\xff]", b_skill):
-        b = m.group(1)
-        headers_by_pos.setdefault(m.start(), ((b[0] & 0x3F) << 8) | b[1])
-
-    sorted_headers = sorted(headers_by_pos.items())
-    for h_idx, (pos, hid) in enumerate(sorted_headers):
-        chunk_end = sorted_headers[h_idx + 1][0] if h_idx + 1 < len(sorted_headers) else len(b_skill)
+        if pos + 4 > len(b_skill):
+            continue
+        hid = _decode_id_before_len(b_skill, pos + 2) if not (b_skill[pos] == 0xF0 and (b_skill[pos + 1] & 0xC0) == 0xC0) else (
+            ((b_skill[pos + 1] & 0x3F) << 16) | (b_skill[pos + 2] << 8) | b_skill[pos + 3]
+        )
+        chunk_end = headers[h_idx + 1].start() if h_idx + 1 < len(headers) else len(b_skill)
+        if h_idx + 1 < len(headers):
+            chunk_end = headers[h_idx + 1].start()
         hero_chunk = b_skill[pos:chunk_end]
         tier_matches = list(re.finditer(rb"hero_hero_skill_activedes1_([0-9_]+)", hero_chunk))
         for t_idx, tm in enumerate(tier_matches):
@@ -415,35 +440,6 @@ def add_new_heroes(chars: list, b_hero: bytes, b_skill: bytes | None, loc: dict)
     existing_names = {_norm_name(c.get("name")) for c in chars if c.get("name")}
     skills_map = _parse_heroskill_map(b_skill, loc) if b_skill else {}
 
-    def _find_skills_from_loc(name_ja: str) -> dict:
-        norm_target = _norm_name(name_ja)
-        if not norm_target:
-            return {}
-        matched_sids = set()
-        for k, v in loc.items():
-            if not k.startswith("hero_hero_skill_"):
-                continue
-            if norm_target in _norm_name(v):
-                m_sid = re.search(r"_(\d+)$", k)
-                if m_sid:
-                    matched_sids.add(m_sid.group(1))
-        if len(matched_sids) != 1:
-            return {}
-        sid_str = next(iter(matched_sids))
-        skills_obj = {}
-        for slot_key, n_f, d_f in [
-            ("main", "activename", "activedes1"),
-            ("p1", "passive1name", "passive1des"),
-            ("p2", "passive2name", "passive2des"),
-            ("p3", "passive3name", "passive3des"),
-            ("p4", "passive4name", "passive4des"),
-        ]:
-            sname = _strip_tags(loc.get(f"hero_hero_skill_{n_f}_{sid_str}", ""))
-            sdesc = _strip_tags(loc.get(f"hero_hero_skill_{d_f}_{sid_str}", ""))
-            if sname or sdesc:
-                skills_obj[slot_key] = {"name": sname, "before": sdesc, "after": sdesc}
-        return skills_obj
-
     h_matches = [m.start() for m in re.finditer(rb"hero_hero_hero_name_", b_hero)]
     added = 0
     for i, pos in enumerate(h_matches):
@@ -462,25 +458,22 @@ def add_new_heroes(chars: list, b_hero: bytes, b_skill: bytes | None, loc: dict)
         cid = f"hero-{hid}"
         if cid in existing_ids or _norm_name(name_ja) in existing_names:
             ex_c = next((c for c in chars if c.get("id") == cid or _norm_name(c.get("name")) == _norm_name(name_ja)), None)
-            if ex_c and not ex_c.get("skills"):
+            if ex_c and not ex_c.get("skills") and hid in skills_map:
+                tiers = skills_map.get(hid, [])
+                first_t, last_t = (tiers[0] if tiers else {}), (tiers[-1] if tiers else {})
                 skills_obj = {}
-                if hid in skills_map:
-                    tiers = skills_map.get(hid, [])
-                    first_t, last_t = (tiers[0] if tiers else {}), (tiers[-1] if tiers else {})
-                    for slot_key, n_f, d_f in [
-                        ("main", "activename", "activedes1"),
-                        ("p1", "passive1name", "passive1des"),
-                        ("p2", "passive2name", "passive2des"),
-                        ("p3", "passive3name", "passive3des"),
-                        ("p4", "passive4name", "passive4des"),
-                    ]:
-                        sname = last_t.get(n_f) or first_t.get(n_f) or ""
-                        sbefore = first_t.get(d_f) or ""
-                        safter = last_t.get(d_f) or sbefore
-                        if sname or safter:
-                            skills_obj[slot_key] = {"name": sname, "before": sbefore, "after": safter}
-                else:
-                    skills_obj = _find_skills_from_loc(name_ja)
+                for slot_key, n_f, d_f in [
+                    ("main", "activename", "activedes1"),
+                    ("p1", "passive1name", "passive1des"),
+                    ("p2", "passive2name", "passive2des"),
+                    ("p3", "passive3name", "passive3des"),
+                    ("p4", "passive4name", "passive4des"),
+                ]:
+                    sname = last_t.get(n_f) or first_t.get(n_f) or ""
+                    sbefore = first_t.get(d_f) or ""
+                    safter = last_t.get(d_f) or sbefore
+                    if sname or safter:
+                        skills_obj[slot_key] = {"name": sname, "before": sbefore, "after": safter}
                 if skills_obj:
                     ex_c["skills"] = skills_obj
                     added += 1
@@ -503,8 +496,6 @@ def add_new_heroes(chars: list, b_hero: bytes, b_skill: bytes | None, loc: dict)
             safter = last_t.get(d_f) or sbefore
             if sname or safter:
                 skills_obj[slot_key] = {"name": sname, "before": sbefore, "after": safter}
-        if not skills_obj:
-            skills_obj = _find_skills_from_loc(name_ja)
 
         chars.append({
             "id": cid,
@@ -632,11 +623,7 @@ def update_beasts(systems: dict, b_ms: bytes, loc: dict) -> int:
     return added
 
 
-ARTIFACT_RARITY_LABELS = {2: "R", 3: "SR", 4: "SSR", 5: "UR", 6: "UR+", 7: "UR+"}
-ARTIFACT_ID_PREFIX_RARITY = {"1": "R", "2": "SR", "3": "SSR", "4": "UR", "5": "UR+", "6": "UR+"}
-
-
-def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dict, b_jz: bytes | None = None) -> int:
+def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dict) -> int:
     artifacts = systems.setdefault("artifacts", [])
     by_name = {_norm_name(a.get("name")): a for a in artifacts if a.get("name")}
     known_attrs = {m.group(1).decode("ascii") for m in re.finditer(rb"intr_([a-z0-9_]+)", b_attr)} if b_attr else set()
@@ -649,66 +636,21 @@ def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dic
 
     art_matches = list(re.finditer(rb"artifact_name_\d+", b_art))
     art_chunks = {}
-    art_rarities = {}
     for i, m in enumerate(art_matches):
         klen = b_art[m.start() - 1]
         nkey = b_art[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
         if not nkey.startswith("artifact_name_"):
             continue
         aid = nkey[len("artifact_name_") :]
-        if aid not in art_rarities and m.start() >= 2:
-            rcode = b_art[m.start() - 2]
-            if rcode in ARTIFACT_RARITY_LABELS:
-                art_rarities[aid] = ARTIFACT_RARITY_LABELS[rcode]
         end = art_matches[i + 1].start() if i + 1 < len(art_matches) else len(b_art)
         art_chunks.setdefault(aid, []).append(b_art[m.start() : end])
-
-    jz_text_map = {}
-    if b_jz:
-        for m in re.finditer(rb"artifact_jz_name_(\d+)", b_jz):
-            full_code = m.group(1).decode()
-            win = b_jz[m.start() : m.start() + 120]
-            tm = re.search(rb"artifact_jz_text_(\d+)", win)
-            if tm:
-                jz_text_map.setdefault(full_code, []).append(tm.group(0).decode())
-
-    def _build_extra_skills(aid: str, rarity: str) -> list:
-        rows = []
-        for idx in range(1, 6):
-            sname = loc.get(f"artifact_jz_name_{aid}00{idx}", "").strip()
-            slot = f"0{idx}"
-            levels = []
-            for lv in range(2, 7):
-                t = _strip_tags(loc.get(f"artifact_jz_text_{aid}{slot}00{lv}", ""))
-                if t and t != "なし":
-                    levels.append(t)
-            if not levels and f"{aid}00{idx}" in jz_text_map:
-                seen_t = set()
-                for tkey in sorted(set(jz_text_map[f"{aid}00{idx}"])):
-                    t = _strip_tags(loc.get(tkey, ""))
-                    if t and t not in ("なし", "无") and t not in seen_t:
-                        seen_t.add(t)
-                        levels.append(t)
-            if sname and levels:
-                if len(levels) >= 2:
-                    rows.append({"text_ja": f"選択肢{idx}【{sname}】: Lv.1 {levels[0]} ／ Lv.{len(levels)} {levels[-1]}"})
-                else:
-                    rows.append({"text_ja": f"選択肢{idx}【{sname}】: {levels[0]}"})
-            elif sname:
-                rows.append({"text_ja": f"選択肢{idx}【{sname}】"})
-        if rows:
-            header = f"※{rarity}精錬スキル（下記{len(rows)}種から強化段階に応じて選択）" if rarity != "-" else "※精錬スキル"
-            return [{"text_ja": header}] + rows
-        return []
 
     added = 0
     for aid, chunks in art_chunks.items():
         name_ja = (loc.get(f"artifact_name_{aid}") or "").strip()
-        if not name_ja or "テスト" in name_ja:
+        if not name_ja or "テスト" in name_ja or _norm_name(name_ja) in by_name:
             continue
-        rarity = art_rarities.get(aid) or (ARTIFACT_ID_PREFIX_RARITY.get(aid[0], "-") if len(aid) >= 4 else "-")
         des_ja = _strip_tags(loc.get(f"artifact_des_{aid}", ""))
-        extra_skills = _build_extra_skills(aid, rarity)
         attr_by_key = {}
         for ch in chunks:
             for m_tok in re.finditer(rb"[a-z][a-z0-9_]{1,20}", ch):
@@ -726,101 +668,20 @@ def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dic
             fmt = (lambda v: f"{v/10.0:g}%") if "pro" in k else str
             attrs_out.append({"key": k, "name_ja": k_ja, "base": fmt(vals[0]), "max": fmt(vals[-1]), "values": [fmt(v) for v in vals]})
             eff_parts.append(f"{k_ja} {fmt(vals[0])}〜{fmt(vals[-1])}")
-        eff_str = " / ".join(eff_parts)
-        existing_art = by_name.get(_norm_name(name_ja))
-        if existing_art:
-            art_changed = False
-            if "refining" in existing_art:
-                existing_art.pop("refining", None)
-                art_changed = True
-            if existing_art.get("rarity") in ("", "-", "SP", None) and rarity != "-":
-                existing_art["rarity"] = rarity
-                art_changed = True
-            if not existing_art.get("attributes") and attrs_out:
-                existing_art["attributes"] = attrs_out
-                art_changed = True
-            if (not existing_art.get("effect") or existing_art.get("effect", "").startswith("【")) and eff_str:
-                existing_art["effect"] = eff_str
-                art_changed = True
-            if des_ja and not existing_art.get("desc"):
-                existing_art["desc"] = des_ja
-                art_changed = True
-            if extra_skills and len(extra_skills) > len(existing_art.get("extraSkills") or []):
-                existing_art["extraSkills"] = extra_skills
-                art_changed = True
-            if art_changed:
-                added += 1
-            continue
-        art_obj = {
-            "name": name_ja,
-            "rarity": rarity,
-            "cost": "-",
-            "effect": eff_str,
-            "note": "",
-            "attributes": attrs_out,
-            "desc": des_ja,
-            "extraSkills": extra_skills,
-        }
-        artifacts.append(art_obj)
-        by_name[_norm_name(name_ja)] = artifacts[-1]
-        added += 1
-        print(f"Added new artifact: {name_ja} ({rarity})")
-
-    # Fallback: also scan Localize.json for artifact_name_<aid> not yet in artifact.bin (e.g. 6022)
-    for k in sorted(loc.keys()):
-        if not k.startswith("artifact_name_"):
-            continue
-        aid = k[len("artifact_name_") :]
-        if not aid.isdigit():
-            continue
-        name_ja = (loc.get(k) or "").strip()
-        if not name_ja or "テスト" in name_ja:
-            continue
-        rarity = ARTIFACT_ID_PREFIX_RARITY.get(aid[0], "-") if len(aid) >= 4 else "-"
-        des_ja = _strip_tags(loc.get(f"artifact_des_{aid}", ""))
-        extra_skills = _build_extra_skills(aid, rarity)
-        existing_art = by_name.get(_norm_name(name_ja))
-        if existing_art:
-            art_changed = False
-            if "refining" in existing_art:
-                existing_art.pop("refining", None)
-                art_changed = True
-            if existing_art.get("rarity") in ("", "-", "SP", None) and rarity != "-":
-                existing_art["rarity"] = rarity
-                art_changed = True
-            # Clean up any skill/flavor text previously put into effect when attributes is empty
-            if not existing_art.get("attributes") and existing_art.get("effect", "") and (
-                existing_art["effect"].startswith("【") or existing_art["effect"] == des_ja
-            ):
-                existing_art["effect"] = ""
-                art_changed = True
-            if not existing_art.get("attributes") and existing_art.get("note", "").startswith("【"):
-                existing_art["note"] = ""
-                art_changed = True
-            if des_ja and not existing_art.get("desc"):
-                existing_art["desc"] = des_ja
-                art_changed = True
-            if extra_skills and len(extra_skills) > len(existing_art.get("extraSkills") or []):
-                existing_art["extraSkills"] = extra_skills
-                art_changed = True
-            if art_changed:
-                added += 1
-                print(f"Updated artifact (from Localize): {name_ja} ({rarity})")
-            continue
         artifacts.append({
             "name": name_ja,
-            "rarity": rarity,
+            "rarity": "-",
             "cost": "-",
-            "effect": "",
-            "note": "",
-            "attributes": [],
-            "desc": des_ja,
-            "extraSkills": extra_skills,
+            "effect": " / ".join(eff_parts),
+            "note": des_ja,
+            "attributes": attrs_out,
         })
         by_name[_norm_name(name_ja)] = artifacts[-1]
         added += 1
-        print(f"Added new artifact (from Localize): {name_ja} ({rarity})")
+        print(f"Added new artifact: {name_ja}")
     return added
+
+
 
 
 def fetch_optional_localize(build_id: str, candidates: list[str]) -> dict:
@@ -1110,6 +971,13 @@ def main():
             print(f"Updated SP evolutions for {n_sp} characters.")
             changed = True
 
+    b_jh = load_bin("hero_jh", bin_map, build_id, args.local_dir)
+    if b_jh:
+        n_jh = update_sp_jh(chars, b_jh, loc)
+        if n_jh:
+            print(f"Updated SP inheritance for {n_jh} characters.")
+            changed = True
+
     n_el = update_element_resonance(chars, loc)
     if n_el:
         print(f"Updated elementResonance for {n_el} characters.")
@@ -1141,9 +1009,8 @@ def main():
 
     b_art = load_bin("artifact", bin_map, build_id, args.local_dir)
     b_attr = load_bin("heroattr", bin_map, build_id, args.local_dir)
-    b_jz = load_bin("artifact_jingzhu", bin_map, build_id, args.local_dir)
     if b_art:
-        n_art = update_artifacts(systems, b_art, b_attr, loc, b_jz)
+        n_art = update_artifacts(systems, b_art, b_attr, loc)
         if n_art:
             print(f"Added {n_art} new artifacts.")
             changed = True
