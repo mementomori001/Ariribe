@@ -1,7 +1,7 @@
 {
   "meta": {
     "updatedAt": "2026-12-02",
-    "total": 699,
+    "total": 700,
     "languages": [
       {
         "code": "ja",
@@ -3583,6 +3583,16 @@
       "ko": "대지 균열의 힘·땅",
       "en": "Earthshatter: Earth",
       "zh": "裂地之力･地",
+      "linkView": "divineEquips"
+    },
+    {
+      "id": "divine_5",
+      "category": "神装備",
+      "sub": "4部位",
+      "ja": "赤曜神力･火",
+      "ko": "적요 신력·불",
+      "en": "Radiant Power: Fire",
+      "zh": "赤曜神力・火",
       "linkView": "divineEquips"
     },
     {
