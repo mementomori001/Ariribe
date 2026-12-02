@@ -1216,7 +1216,10 @@
     } else if (kind === 'divineEquips') {
       body += `<p style="color:var(--text-sub);margin:0 0 12px;">部位: ${(item.equips || []).map(e => esc(e)).join(' / ')}</p>`;
       if (item.skills && item.skills.length) {
-        body += `<div class="skill-item"><strong>Lv別セット効果</strong><div style="margin-top:6px;max-height:320px;overflow-y:auto;font-size:13px;">${item.skills.map(s => `Lv.${s.lv}: ${esc(s.desc)}`).join('<br>')}</div></div>`;
+        body += `<div class="skill-item"><strong>Lv別セット効果</strong><div style="margin-top:6px;max-height:260px;overflow-y:auto;font-size:13px;">${item.skills.map(s => `Lv.${s.lv}: ${esc(s.desc)}`).join('<br>')}</div></div>`;
+      }
+      if (item.tequans && item.tequans.length) {
+        body += `<div class="skill-item" style="margin-top:10px;"><strong>専用特権効果</strong><div style="margin-top:6px;max-height:220px;overflow-y:auto;font-size:13px;">${item.tequans.map(t => `Lv.${t.lv}: ${esc(t.desc)}`).join('<br>')}</div></div>`;
       }
     }
     let modal = document.getElementById('sys-detail-modal');
