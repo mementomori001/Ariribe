@@ -197,19 +197,24 @@
         <div class="masthead-kicker">G123『ありふれた職業で世界最強 リベリオンソウル』非公式攻略サイト</div>
         <h1 class="masthead-title">ありリベ攻略・備忘録</h1>
         <p class="masthead-desc">
-          階層攻略で詰まったときのボス別対策、キャラクタースキル・魔法陣（凸別変化）・魔獣・アーティファクト・神術データベース、計算機や編成ツール、掲示板をまとめた攻略サイトです。
+          階層攻略で詰まったときのボス別対策、キャラクタースキル・魔法陣（凸別変化）・魔獣・アーティファクト・煌霊・神術・神装備・公式ヘルプ仕様データベース、計算機や掲示板をまとめた攻略サイトです。
         </p>
         <div class="masthead-search" id="home-search-trigger" role="button" tabindex="0">
           <span style="font-size:15px;">🔍</span>
-          <span style="color:var(--text-muted);font-size:14px;flex:1;">キャラ名・魔法陣・記事キーワードでサイト内を検索…</span>
+          <span style="color:var(--text-muted);font-size:14px;flex:1;">キャラ・魔法陣・神装備・神術・煌霊・記事・ヘルプ・対訳を検索…</span>
           <span class="kbd" style="font-size:11.5px;background:var(--bg);padding:2px 7px;border:1px solid var(--border);border-radius:4px;">Ctrl+K</span>
         </div>
         <div class="quick-links-row">
           <button class="quick-link-pill primary" data-open-article="floor-stuck-guide">階層攻略で詰まった時は</button>
           <button class="quick-link-pill" data-nav="characters">キャラ・スキル (${characters.length})</button>
           <button class="quick-link-pill" data-nav="circles">魔法陣 (${magicCircles.length})</button>
-          <button class="quick-link-pill" data-nav="beasts">魔獣</button>
-          <button class="quick-link-pill" data-nav="artifacts">アーティファクト</button>
+          <button class="quick-link-pill" data-nav="beasts">魔獣 (${(systems.beasts || []).length})</button>
+          <button class="quick-link-pill" data-nav="artifacts">AF (${(systems.artifacts || []).length})</button>
+          <button class="quick-link-pill" data-nav="kourei">煌霊 (${(systems.kourei || []).length})</button>
+          <button class="quick-link-pill" data-nav="shinjutsu">神術 (${(systems.spirits || []).length})</button>
+          <button class="quick-link-pill" data-nav="divineEquips">神装備 (${(systems.divineEquips || []).length})</button>
+          <button class="quick-link-pill" data-nav="weapons">武器・適正石</button>
+          <button class="quick-link-pill" data-nav="glossary">公式ヘルプ (${(systems.helpDocs || []).length})</button>
           <button class="quick-link-pill" data-nav="i18n">🌐 固有名詞対応表</button>
           <button class="quick-link-pill" data-nav="calculators">計算機</button>
           <button class="quick-link-pill" data-nav="forum">掲示板</button>
@@ -253,6 +258,8 @@
             <button class="sidebar-list-item" data-nav="artifacts"><span>アーティファクト</span><span class="mono" style="color:var(--text-muted);">${(systems.artifacts || []).length}種 →</span></button>
             <button class="sidebar-list-item" data-nav="kourei"><span>煌霊</span><span class="mono" style="color:var(--text-muted);">${(systems.kourei || []).length}種 →</span></button>
             <button class="sidebar-list-item" data-nav="shinjutsu"><span>神術</span><span class="mono" style="color:var(--text-muted);">${(systems.spirits || []).length}種 →</span></button>
+            <button class="sidebar-list-item" data-nav="divineEquips"><span>👑 神装備</span><span class="mono" style="color:var(--text-muted);">${(systems.divineEquips || []).length}セット →</span></button>
+            <button class="sidebar-list-item" data-nav="glossary"><span>📖 公式ヘルプ仕様</span><span class="mono" style="color:var(--text-muted);">${(systems.helpDocs || []).length}件 →</span></button>
             <button class="sidebar-list-item" data-nav="weapons"><span>武器・適正石</span><span class="mono" style="color:var(--text-muted);">比較表 →</span></button>
             <button class="sidebar-list-item" data-nav="i18n"><span>🌐 固有名詞対応表（日/韓/英）</span><span class="mono" style="color:var(--text-muted);">${(state.data.i18n?.items || []).length}語 →</span></button>
           </div>
@@ -890,19 +897,128 @@
   function getSearchItems(query) {
     const q = query.trim().toLowerCase();
     const items = [];
-    state.data.articles.forEach(a => { if (!q || a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q)) items.push({ kind: '記事', label: a.title, sub: a.category, action: () => { closeModals(); navTo('article-detail', { articleId: a.id }); } }); });
-    state.data.characters.forEach(c => { if (!q || c.name.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q)) items.push({ kind: 'キャラ', label: c.name, sub: `${c.rarity} / ${c.attr}`, action: () => { closeModals(); navTo('char-detail', { charId: c.id }); } }); });
-    state.data.magicCircles.forEach(m => { if (!q || m.name.toLowerCase().includes(q) || m.note.toLowerCase().includes(q)) items.push({ kind: '魔法陣', label: m.name, sub: m.source.split('/')[0].trim(), action: () => { closeModals(); navTo('circle-detail', { circleId: m.id }); } }); });
-    (state.data.systems.beasts || []).forEach(b => { if (!q || b.name.toLowerCase().includes(q) || b.role.toLowerCase().includes(q)) items.push({ kind: '魔獣', label: `${b.name} (${b.rarity})`, sub: b.role, action: () => { closeModals(); navTo('beasts'); } }); });
-    (state.data.systems.artifacts || []).forEach(a => { if (!q || a.name.toLowerCase().includes(q) || a.effect.toLowerCase().includes(q)) items.push({ kind: 'AF', label: a.name, sub: a.effect, action: () => { closeModals(); navTo('artifacts'); } }); });
+    const stripHtml = s => String(s || '').replace(/<[^>]+>/g, '');
+    const pushItem = (score, obj) => items.push({ ...obj, _score: score });
+
+    (state.data.articles || []).forEach(a => {
+      const title = String(a.title || '');
+      const secText = (a.sections || []).map(s => `${s.heading || ''} ${(s.body || []).join(' ')}`).join(' ');
+      const hitTitle = !q || title.toLowerCase().includes(q);
+      const hitBody = q && (`${a.summary || ''} ${a.category || ''} ${secText}`).toLowerCase().includes(q);
+      if (hitTitle || hitBody) {
+        pushItem(hitTitle ? 0 : 1, { kind: '記事', label: title, sub: a.category || '', action: () => { closeModals(); navTo('article-detail', { articleId: a.id }); } });
+      }
+    });
+
+    (state.data.characters || []).forEach(c => {
+      const name = String(c.name || '');
+      const skText = Object.values(c.skills || {}).map(s => `${s?.name || ''} ${s?.before || ''} ${s?.after || ''}`).join(' ');
+      const exText = [
+        ...(c.evolutions || []).map(e => e.desc || ''),
+        ...(c.inheritance || []).map(i => `${i.name || ''} ${i.desc || ''}`),
+        ...(c.elementResonance || []).map(e => `${e.name || ''} ${e.desc || ''}`)
+      ].join(' ');
+      const hitName = !q || name.toLowerCase().includes(q) || String(c.shortName || '').toLowerCase().includes(q);
+      const hitBody = q && (`${c.summary || ''} ${c.rarity || ''} ${c.attr || ''} ${skText} ${exText}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: 'キャラ', label: name, sub: `${c.rarity || '-'} / ${c.attr || '-'}`, action: () => { closeModals(); navTo('char-detail', { charId: c.id }); } });
+      }
+    });
+
+    (state.data.magicCircles || []).forEach(m => {
+      const name = String(m.name || '');
+      const tierText = Object.values(m.tiers || {}).join(' ');
+      const hitName = !q || name.toLowerCase().includes(q);
+      const hitBody = q && (`${m.note || ''} ${m.source || ''} ${tierText}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: '魔法陣', label: name, sub: (m.source || '').split('/')[0].trim(), action: () => { closeModals(); navTo('circle-detail', { circleId: m.id }); } });
+      }
+    });
+
+    (state.data.systems?.divineEquips || []).forEach((d, idx) => {
+      const name = String(d.name || '');
+      const eqText = (d.equips || []).join(' ');
+      const skText = (d.skills || []).map(s => s.desc || '').join(' ');
+      const tqText = (d.tequans || []).map(t => t.desc || '').join(' ');
+      const hitName = !q || name.toLowerCase().includes(q) || eqText.toLowerCase().includes(q);
+      const hitBody = q && (`${d.summary || ''} ${skText} ${tqText}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: '神装備', label: name, sub: (d.equips || []).join('・'), action: () => { closeModals(); navTo('divineEquips'); openSysModal('divineEquips', idx); } });
+      }
+    });
+
+    (state.data.systems?.kourei || []).forEach((k, idx) => {
+      const name = String(k.name || '');
+      const skNames = Object.values(k.skillNames || {}).join(' ');
+      const hitName = !q || name.toLowerCase().includes(q);
+      const hitBody = q && (`${k.rarity || ''} ${k.desc || ''} ${k.note || ''} ${skNames}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: '煌霊', label: name, sub: k.rarity || '', action: () => { closeModals(); navTo('kourei'); openSysModal('kourei', idx); } });
+      }
+    });
+
+    (state.data.systems?.spirits || []).forEach((s, idx) => {
+      const name = String(s.name || '');
+      const lvText = (s.levels || []).map(l => l.desc || '').join(' ');
+      const hitName = !q || name.toLowerCase().includes(q);
+      const hitBody = q && (`${s.cat || ''} ${s.note || ''} ${lvText}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: '神術', label: name, sub: `${s.cat || ''} / ${s.note || ''}`.slice(0, 48), action: () => { closeModals(); navTo('shinjutsu'); openSysModal('spirits', idx); } });
+      }
+    });
+
+    (state.data.systems?.beasts || []).forEach((b, idx) => {
+      const name = String(b.name || '');
+      const hitName = !q || name.toLowerCase().includes(q);
+      const hitBody = q && (`${b.role || ''} ${b.note || ''} ${b.skillName || ''} ${b.skillDesc || ''}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: '魔獣', label: `${name} (${b.rarity || '-'})`, sub: b.role || b.skillName || '', action: () => { closeModals(); navTo('beasts'); openSysModal('beasts', idx); } });
+      }
+    });
+
+    (state.data.systems?.artifacts || []).forEach((a, idx) => {
+      const name = String(a.name || '');
+      const hitName = !q || name.toLowerCase().includes(q);
+      const hitBody = q && (`${a.effect || ''} ${a.note || ''} ${a.desc || ''}`).toLowerCase().includes(q);
+      if (hitName || hitBody) {
+        pushItem(hitName ? 0 : 1, { kind: 'AF', label: name, sub: a.effect || a.rarity || '', action: () => { closeModals(); navTo('artifacts'); openSysModal('artifacts', idx); } });
+      }
+    });
+
     if (q) {
+      (state.data.systems?.weapons || []).forEach(w => {
+        const txt = `${w.name || ''} ${w.skillName || ''} ${w.skillDesc || ''} ${w.p2 || ''} ${w.p3 || ''} ${w.note || ''}`.toLowerCase();
+        if (txt.includes(q)) {
+          pushItem((w.name || '').toLowerCase().includes(q) ? 0 : 1, { kind: '武器', label: w.name, sub: w.skillName || w.note || '', action: () => { closeModals(); navTo('weapons'); } });
+        }
+      });
+
+      (state.data.systems?.aptitudeStones || []).forEach(st => {
+        const txt = `${st.attr || ''} ${st.e1 || ''} ${st.e2 || ''} ${st.e3 || ''}`.toLowerCase();
+        if (txt.includes(q)) {
+          pushItem((st.attr || '').toLowerCase().includes(q) ? 0 : 1, { kind: '適正石', label: st.attr, sub: `${st.e1 || ''} / ${st.e2 || ''}`, action: () => { closeModals(); navTo('weapons'); } });
+        }
+      });
+
+      (state.data.systems?.helpDocs || []).forEach(h => {
+        const title = stripHtml(h.title);
+        const desc = stripHtml(h.desc);
+        const hitTitle = title.toLowerCase().includes(q);
+        const hitDesc = desc.toLowerCase().includes(q);
+        if (hitTitle || hitDesc) {
+          pushItem(hitTitle ? 0 : 2, { kind: 'ヘルプ', label: title, sub: desc.slice(0, 44) + (desc.length > 44 ? '…' : ''), action: () => { closeModals(); state.glossaryQuery = query.trim(); navTo('glossary'); } });
+        }
+      });
+
       (state.data.i18n?.items || []).forEach(it => {
         if ((it.ja || '').toLowerCase().includes(q) || (it.ko || '').toLowerCase().includes(q) || (it.en || '').toLowerCase().includes(q) || (it.zh || '').toLowerCase().includes(q)) {
-          items.push({ kind: '対訳', label: `${it.ja} / ${it.en || it.ko}`, sub: `${it.category}・${it.ko}`, action: () => { closeModals(); state.i18nFilter.q = query.trim(); navTo('i18n'); } });
+          pushItem((it.ja || '').toLowerCase().includes(q) ? 0 : 2, { kind: '対訳', label: `${it.ja} / ${it.en || it.ko}`, sub: `${it.category}・${it.ko}`, action: () => { closeModals(); state.i18nFilter.q = query.trim(); navTo('i18n'); } });
         }
       });
     }
-    return items.slice(0, 14);
+
+    items.sort((a, b) => a._score - b._score);
+    return items.slice(0, 20);
   }
 
   function renderGlobalSearch(query) {
