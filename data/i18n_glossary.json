@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-02",
-    "total": 700,
+    "updatedAt": "2026-12-08",
+    "total": 701,
     "languages": [
       {
         "code": "ja",
@@ -3593,6 +3593,16 @@
       "ko": "적요 신력·불",
       "en": "Radiant Power: Fire",
       "zh": "赤曜神力・火",
+      "linkView": "divineEquips"
+    },
+    {
+      "id": "divine_6",
+      "category": "神装備",
+      "sub": "4部位",
+      "ja": "霜棱神力･水",
+      "ko": "서리날 신력･물",
+      "en": "Frost Ridge God Power･Water",
+      "zh": "霜棱神力･水",
       "linkView": "divineEquips"
     },
     {
