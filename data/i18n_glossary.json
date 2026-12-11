@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026-12-10",
+    "updatedAt": "2026-12-11",
     "total": 701,
     "languages": [
       {
@@ -2472,7 +2472,7 @@
       "ja": "神殺しの弾丸",
       "ko": "신을 죽이는 탄환",
       "en": "Godpiercer Bullets",
-      "zh": "弑神之子彈",
+      "zh": "弒神之子彈",
       "linkView": "artifacts"
     },
     {
