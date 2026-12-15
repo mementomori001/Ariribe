@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-11",
-    "total": 701,
+    "updatedAt": "2026-12-15",
+    "total": 702,
     "languages": [
       {
         "code": "ja",
@@ -5917,6 +5917,15 @@
       "ko": "치명 내성",
       "en": "CRT RES",
       "zh": "暴擊抗性"
+    },
+    {
+      "id": "buff_showname_unbaoshangdrop",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "会心ダメージ耐性低下",
+      "ko": "치명 데미지 내성 감소",
+      "en": "CRT DMG RES Reduction",
+      "zh": "暴傷抗性降低"
     },
     {
       "id": "buff_showname_undercuredrop",
