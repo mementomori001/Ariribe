@@ -1,7 +1,7 @@
 {
   "meta": {
     "updatedAt": "2026-12-16",
-    "total": 703,
+    "total": 704,
     "languages": [
       {
         "code": "ja",
@@ -1474,6 +1474,17 @@
       "zh": "金色星芒魔法陣",
       "linkView": "circle-detail",
       "linkId": "circle-20039"
+    },
+    {
+      "id": "mf-20040",
+      "category": "魔法陣",
+      "sub": "",
+      "ja": "羅網魔法陣",
+      "ko": "그물 마법진",
+      "en": "Web Magic Circle",
+      "zh": "羅網魔法陣",
+      "linkView": "circle-detail",
+      "linkId": "mf-20040"
     },
     {
       "id": "beast_0",
