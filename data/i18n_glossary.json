@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-16",
-    "total": 704,
+    "updatedAt": "2026-12-18",
+    "total": 716,
     "languages": [
       {
         "code": "ja",
@@ -990,6 +990,17 @@
       "zh": "月(吸血姬)",
       "linkView": "char-detail",
       "linkId": "hero-67503"
+    },
+    {
+      "id": "hero-67102",
+      "category": "キャラクター",
+      "sub": "SP / 無上属性",
+      "ja": "至高･ミュウ",
+      "ko": "지고･뮤",
+      "en": "Supreme･Myu",
+      "zh": "無上･繆",
+      "linkView": "char-detail",
+      "linkId": "hero-67102"
     },
     {
       "id": "kikou",
@@ -4085,6 +4096,15 @@
       "zh": "凍結減傷"
     },
     {
+      "id": "buff_showname_bingjingbaojian",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "氷晶の宝剣",
+      "ko": "빙정의 보검",
+      "en": "Ice Sword",
+      "zh": "冰晶寶劍"
+    },
+    {
       "id": "buff_showname_bkht",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
@@ -4110,6 +4130,15 @@
       "ko": "프로스트 실드",
       "en": "Frost Shield",
       "zh": "冰霜護盾"
+    },
+    {
+      "id": "buff_showname_buff2debuff",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "バフ反転",
+      "ko": "버프 반전",
+      "en": "Buff Reverse",
+      "zh": "增益反轉"
     },
     {
       "id": "buff_showname_bxs",
@@ -4281,6 +4310,15 @@
       "ko": "파트너",
       "en": "Partner",
       "zh": "搭檔"
+    },
+    {
+      "id": "buff_showname_debuff2buff",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "氷雪反転",
+      "ko": "빙설 반전",
+      "en": "Frost Reverse",
+      "zh": "冰雪反轉"
     },
     {
       "id": "buff_showname_defdrop",
@@ -4769,6 +4807,15 @@
       "zh": "絕對零度"
     },
     {
+      "id": "buff_showname_jiangbingren",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "ジンジャーブレッドマン",
+      "ko": "진저브레드맨",
+      "en": "Gingerbread Man",
+      "zh": "薑餅人"
+    },
+    {
       "id": "buff_showname_jianyi",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
@@ -4857,6 +4904,15 @@
       "ko": "회복 금지",
       "en": "Block Heal",
       "zh": "禁止恢復"
+    },
+    {
+      "id": "buff_showname_jixue",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "積雪",
+      "ko": "적설",
+      "en": "Snow Cover",
+      "zh": "積雪"
     },
     {
       "id": "buff_showname_jlyj",
@@ -5064,6 +5120,15 @@
       "ko": "빛 원소",
       "en": "Light Element",
       "zh": "光元素"
+    },
+    {
+      "id": "buff_showname_lihe",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "クリスマスプレゼント",
+      "ko": "크리스마스 선물",
+      "en": "Christmas Gift",
+      "zh": "聖誕禮物"
     },
     {
       "id": "buff_showname_liuxue",
@@ -5381,6 +5446,15 @@
       "zh": "怒氣恢復"
     },
     {
+      "id": "buff_showname_nuqijinzhipro",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "気力禁止",
+      "ko": "기력 금지",
+      "en": "SP Block",
+      "zh": "怒氣禁止"
+    },
+    {
       "id": "buff_showname_nuqipro",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
@@ -5550,6 +5624,15 @@
       "ko": "서리 동상",
       "en": "Frostbite",
       "zh": "霜痕凍傷"
+    },
+    {
+      "id": "buff_showname_shengdanlingdang",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "クリスマスベル",
+      "ko": "크리스마스 벨",
+      "en": "Christmas Bell",
+      "zh": "聖誕鈴鐺"
     },
     {
       "id": "buff_showname_shengdian",
@@ -6173,6 +6256,15 @@
       "zh": "深紅愉悅"
     },
     {
+      "id": "buff_showname_xingguang",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "星光の守護",
+      "ko": "별빛의 수호",
+      "en": "Starlight Guard",
+      "zh": "星光守護"
+    },
+    {
       "id": "buff_showname_xinghong",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
@@ -6263,6 +6355,15 @@
       "zh": "血之代償"
     },
     {
+      "id": "buff_showname_xuefeng",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "凍結雪封",
+      "ko": "동결 눈의 봉인",
+      "en": "Snowbound",
+      "zh": "凍結雪封"
+    },
+    {
       "id": "buff_showname_xuemaipro",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
@@ -6279,6 +6380,15 @@
       "ko": "피의 노예",
       "en": "Blood's Slave",
       "zh": "血之奴隸"
+    },
+    {
+      "id": "buff_showname_xueronghudun",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "スノーシールド",
+      "ko": "스노우 실드",
+      "en": "Snow Shield",
+      "zh": "雪之護盾"
     },
     {
       "id": "buff_showname_xuewu",
