@@ -303,6 +303,153 @@ def update_sp_jh(chars: list, b_jh: bytes, loc: dict) -> int:
     return updated
 
 
+
+
+def update_sp_xietong(chars: list, loc: dict) -> tuple[int, dict]:
+    """Localize.json から SP キャラの協同スキル (coopSkill) を追加・更新し、キャラID->スキルサフィックスの対応も返す。"""
+    XIETONG_ID_MAP = {
+        "1": "hero-67501",  # アルベド
+        "2": "hero-1765",   # シャルティア
+        "3": "hero-67201",  # アウラ&マーレ
+        "4": "hero-1565",   # ティオ(竜の巫女)
+        "5": "hero-1966",   # 八重樫雫(鬼の剣客)
+        "162": "hero-67503",  # ユエ(吸血姫)
+        "163": "hero-67102",  # 至高･ミュウ
+    }
+    char_by_id = {c.get("id"): c for c in chars if c.get("id")}
+    sp_chars = sorted(
+        [c for c in chars if c.get("rarity") == "SP" and c.get("name")],
+        key=lambda c: len(_norm_name(c.get("name"))),
+        reverse=True,
+    )
+    default_name = _strip_tags(loc.get("hero_hero_xietong_skill_name_1", "")).strip() or "協同の絆"
+
+    updated = 0
+    sid_by_char = {}
+    for k in sorted(loc.keys()):
+        if not k.startswith("hero_hero_xietong_skill_des_"):
+            continue
+        sid = k[len("hero_hero_xietong_skill_des_") :]
+        if not sid.isdigit():
+            continue
+        des_ja = _strip_tags(loc.get(k, "")).strip()
+        if not des_ja:
+            continue
+
+        cid = XIETONG_ID_MAP.get(sid)
+        target = char_by_id.get(cid) if cid else None
+        if not target:
+            norm_des = _norm_name(des_ja)
+            for c in sp_chars:
+                cname = _norm_name(c.get("name"))
+                if cname and cname in norm_des:
+                    target = c
+                    break
+        if not target:
+            continue
+
+        sid_by_char[target["id"]] = sid
+        name_ja = _strip_tags(loc.get(f"hero_hero_xietong_skill_name_{sid}", "")).strip() or default_name
+        coop_obj = {"name": name_ja, "desc": des_ja}
+        if target.get("coopSkill") != coop_obj:
+            target["coopSkill"] = coop_obj
+            updated += 1
+            print(f"Updated coopSkill for {target.get('id')} ({target.get('name')})")
+    return updated, sid_by_char
+
+
+def update_sp_localize_fallback(chars: list, loc: dict, coop_sid_map: dict | None = None) -> int:
+    """bin 未登録またはパース不一致で空のままの SP キャラを Localize.json からフォールバック補完する。"""
+    coop_sid_map = coop_sid_map or {}
+    updated = 0
+
+    for c in chars:
+        if c.get("rarity") != "SP":
+            continue
+        cid = str(c.get("id") or "")
+        if not cid.startswith("hero-"):
+            continue
+        hid = cid[len("hero-") :]
+        if not hid.isdigit():
+            continue
+
+        char_changed = False
+
+        # 1) SP進化効果 (hero_jj_jj_des_<hid><lv>)
+        jj_pat = re.compile(rf"^hero_jj_jj_des_{re.escape(hid)}(\d+)$")
+        ev_items = []
+        for k, v in loc.items():
+            m = jj_pat.match(k)
+            if m:
+                desc = _strip_tags(v).strip()
+                if desc:
+                    ev_items.append((int(m.group(1)), desc))
+        if ev_items:
+            ev_items.sort(key=lambda x: x[0])
+            new_ev = [{"lv": lv, "desc": desc} for lv, desc in ev_items]
+            if len(new_ev) > len(c.get("evolutions") or []):
+                c["evolutions"] = new_ev
+                char_changed = True
+                print(f"Fallback evolutions (Localize) for {cid} ({c.get('name')}): {len(new_ev)} steps")
+
+        # 2) 継承スキル (hero_jh_skill_name_<hid><lv> / des)
+        jh_pat = re.compile(rf"^hero_jh_skill_name_{re.escape(hid)}(\d+)$")
+        jh_items = []
+        for k, v in loc.items():
+            m = jh_pat.match(k)
+            if m:
+                lv = int(m.group(1))
+                name_ja = _strip_tags(v).strip()
+                des_ja = _strip_tags(loc.get(f"hero_jh_skill_des_{hid}{m.group(1)}", "")).strip()
+                if name_ja and des_ja:
+                    jh_items.append((lv, {"name": name_ja, "desc": des_ja}))
+        if jh_items:
+            jh_items.sort(key=lambda x: x[0])
+            new_jh = [x[1] for x in jh_items]
+            if len(new_jh) > len(c.get("inheritance") or []):
+                c["inheritance"] = new_jh
+                char_changed = True
+                print(f"Fallback inheritance (Localize) for {cid} ({c.get('name')}): {len(new_jh)} skills")
+
+        # 3) 通常スキル (skills が空のときのみ Localize.json から補完)
+        if not c.get("skills"):
+            sid = coop_sid_map.get(cid)
+            if not sid:
+                if f"hero_hero_skill_activedes1_{hid}" in loc:
+                    sid = hid
+                else:
+                    norm_name = _norm_name(c.get("name"))
+                    if norm_name:
+                        for k, v in loc.items():
+                            if k.startswith("hero_hero_skill_activedes1_") and norm_name in _norm_name(v):
+                                cand = k[len("hero_hero_skill_activedes1_") :]
+                                if cand.isdigit():
+                                    sid = cand
+                                    break
+            if sid:
+                skills_obj = {}
+                for slot_key, n_f, d_f in [
+                    ("main", "activename", "activedes1"),
+                    ("p1", "passive1name", "passive1des"),
+                    ("p2", "passive2name", "passive2des"),
+                    ("p3", "passive3name", "passive3des"),
+                    ("p4", "passive4name", "passive4des"),
+                ]:
+                    sname = _strip_tags(loc.get(f"hero_hero_skill_{n_f}_{sid}", "")).strip()
+                    sdesc = _strip_tags(loc.get(f"hero_hero_skill_{d_f}_{sid}", "")).strip()
+                    if sname or sdesc:
+                        skills_obj[slot_key] = {"name": sname, "before": sdesc, "after": sdesc}
+                if skills_obj:
+                    c["skills"] = skills_obj
+                    char_changed = True
+                    print(f"Fallback skills (Localize sid={sid}) for {cid} ({c.get('name')}): {list(skills_obj.keys())}")
+
+        if char_changed:
+            updated += 1
+
+    return updated
+
+
 def update_help_docs(systems: dict, b_help: bytes, loc: dict) -> int:
     seen = set()
     docs = []
@@ -1139,6 +1286,16 @@ def main():
         if n_jh:
             print(f"Updated SP inheritance for {n_jh} characters.")
             changed = True
+
+    n_xt, coop_sid_map = update_sp_xietong(chars, loc)
+    if n_xt:
+        print(f"Updated coopSkill for {n_xt} characters.")
+        changed = True
+
+    n_fb = update_sp_localize_fallback(chars, loc, coop_sid_map)
+    if n_fb:
+        print(f"Applied Localize fallback for {n_fb} SP characters.")
+        changed = True
 
     n_el = update_element_resonance(chars, loc)
     if n_el:
