@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-18",
-    "total": 716,
+    "updatedAt": "2026-12-22",
+    "total": 719,
     "languages": [
       {
         "code": "ja",
@@ -4258,6 +4258,24 @@
       "zh": "仇恨值"
     },
     {
+      "id": "buff_showname_controlatkpro",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "行動制限ダメージアップ",
+      "ko": "행동제한 데미지 증가",
+      "en": "CC DMG Up",
+      "zh": "控制傷害提升"
+    },
+    {
+      "id": "buff_showname_controlnumatkpro",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "行動制限数ダメージ増加",
+      "ko": "행동제한 수 데미지 증가",
+      "en": "CC Count DMG Bonus",
+      "zh": "控制數增傷"
+    },
+    {
       "id": "buff_showname_controlpro",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
@@ -4373,6 +4391,15 @@
       "ko": "용혈의 진조",
       "en": "Dragonblood Ancestor",
       "zh": "龍血真祖"
+    },
+    {
+      "id": "buff_showname_dikangcz",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "行動制限無効",
+      "ko": "행동제한 무효",
+      "en": "CC Immune",
+      "zh": "控制免疫"
     },
     {
       "id": "buff_showname_dodgepro",
@@ -6358,10 +6385,10 @@
       "id": "buff_showname_xuefeng",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
-      "ja": "凍結雪封",
-      "ko": "동결 눈의 봉인",
-      "en": "Snowbound",
-      "zh": "凍結雪封"
+      "ja": "永冬封印",
+      "ko": "영동 봉인",
+      "en": "Eternal Winter Seal",
+      "zh": "永冬封印"
     },
     {
       "id": "buff_showname_xuemaipro",
