@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-22",
-    "total": 719,
+    "updatedAt": "2026-12-23",
+    "total": 718,
     "languages": [
       {
         "code": "ja",
@@ -129,7 +129,7 @@
       "ja": "白崎香織（二大女神）",
       "ko": "시라사키 카오리(2대 여신)",
       "en": "Kaori Shirasaki (Two Great Goddesses)",
-      "zh": "白崎香織(二大女神)",
+      "zh": "白崎香織(兩大女神)",
       "linkView": "char-detail",
       "linkId": "kaori-urplus"
     },
@@ -990,17 +990,6 @@
       "zh": "月(吸血姬)",
       "linkView": "char-detail",
       "linkId": "hero-67503"
-    },
-    {
-      "id": "hero-67102",
-      "category": "キャラクター",
-      "sub": "SP / 無上属性",
-      "ja": "至高･ミュウ",
-      "ko": "지고･뮤",
-      "en": "Supreme･Myu",
-      "zh": "無上･繆",
-      "linkView": "char-detail",
-      "linkId": "hero-67102"
     },
     {
       "id": "kikou",
@@ -4272,7 +4261,7 @@
       "sub": "戦闘効果",
       "ja": "行動制限数ダメージ増加",
       "ko": "행동제한 수 데미지 증가",
-      "en": "CC Count DMG Bonus",
+      "en": "CC DMG Bonus",
       "zh": "控制數增傷"
     },
     {
@@ -4398,7 +4387,7 @@
       "sub": "戦闘効果",
       "ja": "行動制限無効",
       "ko": "행동제한 무효",
-      "en": "CC Immune",
+      "en": "CC Immunity",
       "zh": "控制免疫"
     },
     {
@@ -6385,10 +6374,10 @@
       "id": "buff_showname_xuefeng",
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
-      "ja": "永冬封印",
-      "ko": "영동 봉인",
-      "en": "Eternal Winter Seal",
-      "zh": "永冬封印"
+      "ja": "極光の鎖",
+      "ko": "극광의 사슬",
+      "en": "Aurora Chain",
+      "zh": "極光鎖鏈"
     },
     {
       "id": "buff_showname_xuemaipro",
