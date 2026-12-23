@@ -1,7 +1,7 @@
 {
   "meta": {
     "updatedAt": "2026-12-23",
-    "total": 718,
+    "total": 723,
     "languages": [
       {
         "code": "ja",
@@ -990,6 +990,17 @@
       "zh": "月(吸血姬)",
       "linkView": "char-detail",
       "linkId": "hero-67503"
+    },
+    {
+      "id": "hero-67102",
+      "category": "キャラクター",
+      "sub": "SP / 無上属性",
+      "ja": "ミュウ(蒼海の姫)",
+      "ko": "뮤(창해의 공주)",
+      "en": "Myu (Princess of the Azure Sea)",
+      "zh": "繆(蒼海公主)",
+      "linkView": "char-detail",
+      "linkId": "hero-67102"
     },
     {
       "id": "kikou",
@@ -2877,6 +2888,16 @@
       "linkView": "artifacts"
     },
     {
+      "id": "af_88",
+      "category": "アーティファクト",
+      "sub": "UR+",
+      "ja": "霜海星華",
+      "ko": "서리바다의 별",
+      "en": "霜海星華",
+      "zh": "霜海星華",
+      "linkView": "artifacts"
+    },
+    {
       "id": "spirit_0",
       "category": "神術",
       "sub": "特級",
@@ -3439,7 +3460,7 @@
     {
       "id": "kourei_10",
       "category": "煌霊",
-      "sub": "UR+ (アタッカー、範囲ダメージ、バフ)",
+      "sub": "UR (アタッカー、バフ)",
       "ja": "氷滅の鳳凰",
       "ko": "빙멸의 봉황",
       "en": "Ice Phoenix",
@@ -3449,7 +3470,7 @@
     {
       "id": "kourei_11",
       "category": "煌霊",
-      "sub": "UR+ (タンク、範囲ダメージ、バフ)",
+      "sub": "UR (アタッカー、バフ)",
       "ja": "銀嶺の獣王",
       "ko": "은령의 수왕",
       "en": "Silver Beast King",
@@ -3474,6 +3495,36 @@
       "ko": "창궁의 환상 고래",
       "en": "Phantom Whale",
       "zh": "蒼穹幻鯨",
+      "linkView": "kourei"
+    },
+    {
+      "id": "kourei_14",
+      "category": "煌霊",
+      "sub": "UR+ (アタッカー、範囲ダメージ、バフ)",
+      "ja": "ティオ(煌霊)",
+      "ko": "티오(황령)",
+      "en": "Tio (Radiant Spirit)",
+      "zh": "緹奧(煌靈)",
+      "linkView": "kourei"
+    },
+    {
+      "id": "kourei_15",
+      "category": "煌霊",
+      "sub": "UR+ (サポート、バフ、デバフ解除)",
+      "ja": "シア(煌霊)",
+      "ko": "시아(황령)",
+      "en": "Shea (Radiant Spirit)",
+      "zh": "希雅(煌靈)",
+      "linkView": "kourei"
+    },
+    {
+      "id": "kourei_16",
+      "category": "煌霊",
+      "sub": "UR+ (バフ、行動制限、火力)",
+      "ja": "漆黒の夢馬",
+      "ko": "칠흑의 영마",
+      "en": "Azure Nightmare",
+      "zh": "漆黑夢馬",
       "linkView": "kourei"
     },
     {
@@ -6375,7 +6426,7 @@
       "category": "バフ・状態異常",
       "sub": "戦闘効果",
       "ja": "極光の鎖",
-      "ko": "극광의 사슬",
+      "ko": "오로라 사슬",
       "en": "Aurora Chain",
       "zh": "極光鎖鏈"
     },
