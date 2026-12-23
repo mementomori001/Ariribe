@@ -52,7 +52,7 @@
       "ja": "ミレディ（姫騎士）",
       "ko": "밀레디(공주 기사)",
       "en": "Miledi (Princess Knight)",
-      "zh": "密雷迪(姬騎士)",
+      "zh": "密雷迪(公主騎士)",
       "linkView": "char-detail",
       "linkId": "miledi-urplus"
     },
@@ -2893,7 +2893,7 @@
       "sub": "UR+",
       "ja": "霜海星華",
       "ko": "서리바다의 별",
-      "en": "霜海星華",
+      "en": "Frostsea Starflower",
       "zh": "霜海星華",
       "linkView": "artifacts"
     },
