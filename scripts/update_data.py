@@ -314,7 +314,7 @@ def update_sp_xietong(chars: list, loc: dict) -> tuple[int, dict]:
         "4": "hero-1565",   # ティオ(竜の巫女)
         "5": "hero-1966",   # 八重樫雫(鬼の剣客)
         "162": "hero-67503",  # ユエ(吸血姫)
-        "163": "hero-67102",  # 至高･ミュウ
+        "163": "hero-67102",  # ミュウ(蒼海の姫)
     }
     char_by_id = {c.get("id"): c for c in chars if c.get("id")}
     sp_chars = sorted(
@@ -375,6 +375,16 @@ def update_sp_localize_fallback(chars: list, loc: dict, coop_sid_map: dict | Non
 
         char_changed = False
 
+        # 0) キャラ名の変更を Localize.json から同期
+        loc_name = _strip_tags(loc.get(f"hero_hero_hero_name_{hid}", "")).strip()
+        if loc_name and "テスト" not in loc_name and loc_name != c.get("name"):
+            old_name = c.get("name") or ""
+            c["name"] = loc_name
+            if not c.get("shortName") or c.get("shortName") == old_name:
+                c["shortName"] = loc_name
+            char_changed = True
+            print(f"Updated SP character name: {cid} ({old_name} -> {loc_name})")
+
         # 1) SP進化効果 (hero_jj_jj_des_<hid><lv>)
         jj_pat = re.compile(rf"^hero_jj_jj_des_{re.escape(hid)}(\d+)$")
         ev_items = []
@@ -387,10 +397,10 @@ def update_sp_localize_fallback(chars: list, loc: dict, coop_sid_map: dict | Non
         if ev_items:
             ev_items.sort(key=lambda x: x[0])
             new_ev = [{"lv": lv, "desc": desc} for lv, desc in ev_items]
-            if len(new_ev) > len(c.get("evolutions") or []):
+            if len(new_ev) >= len(c.get("evolutions") or []) and new_ev != c.get("evolutions"):
                 c["evolutions"] = new_ev
                 char_changed = True
-                print(f"Fallback evolutions (Localize) for {cid} ({c.get('name')}): {len(new_ev)} steps")
+                print(f"Updated SP evolutions (Localize) for {cid} ({c.get('name')}): {len(new_ev)} steps")
 
         # 2) 継承スキル (hero_jh_skill_name_<hid><lv> / des)
         jh_pat = re.compile(rf"^hero_jh_skill_name_{re.escape(hid)}(\d+)$")
@@ -406,43 +416,43 @@ def update_sp_localize_fallback(chars: list, loc: dict, coop_sid_map: dict | Non
         if jh_items:
             jh_items.sort(key=lambda x: x[0])
             new_jh = [x[1] for x in jh_items]
-            if len(new_jh) > len(c.get("inheritance") or []):
+            if len(new_jh) >= len(c.get("inheritance") or []) and new_jh != c.get("inheritance"):
                 c["inheritance"] = new_jh
                 char_changed = True
-                print(f"Fallback inheritance (Localize) for {cid} ({c.get('name')}): {len(new_jh)} skills")
+                print(f"Updated SP inheritance (Localize) for {cid} ({c.get('name')}): {len(new_jh)} skills")
 
-        # 3) 通常スキル (skills が空のときのみ Localize.json から補完)
-        if not c.get("skills"):
-            sid = coop_sid_map.get(cid)
-            if not sid:
-                if f"hero_hero_skill_activedes1_{hid}" in loc:
-                    sid = hid
-                else:
-                    norm_name = _norm_name(c.get("name"))
-                    if norm_name:
-                        for k, v in loc.items():
-                            if k.startswith("hero_hero_skill_activedes1_") and norm_name in _norm_name(v):
-                                cand = k[len("hero_hero_skill_activedes1_") :]
-                                if cand.isdigit():
-                                    sid = cand
-                                    break
-            if sid:
-                skills_obj = {}
-                for slot_key, n_f, d_f in [
-                    ("main", "activename", "activedes1"),
-                    ("p1", "passive1name", "passive1des"),
-                    ("p2", "passive2name", "passive2des"),
-                    ("p3", "passive3name", "passive3des"),
-                    ("p4", "passive4name", "passive4des"),
-                ]:
-                    sname = _strip_tags(loc.get(f"hero_hero_skill_{n_f}_{sid}", "")).strip()
-                    sdesc = _strip_tags(loc.get(f"hero_hero_skill_{d_f}_{sid}", "")).strip()
-                    if sname or sdesc:
-                        skills_obj[slot_key] = {"name": sname, "before": sdesc, "after": sdesc}
-                if skills_obj:
-                    c["skills"] = skills_obj
-                    char_changed = True
-                    print(f"Fallback skills (Localize sid={sid}) for {cid} ({c.get('name')}): {list(skills_obj.keys())}")
+        # 3) 通常スキル (sid が特定できた場合は既存スキルの本文変更も含めて同期)
+        sid = coop_sid_map.get(cid)
+        if not sid:
+            if f"hero_hero_skill_activedes1_{hid}" in loc:
+                sid = hid
+            elif not c.get("skills"):
+                norm_name = _norm_name(c.get("name"))
+                if norm_name:
+                    for k, v in loc.items():
+                        if k.startswith("hero_hero_skill_activedes1_") and norm_name in _norm_name(v):
+                            cand = k[len("hero_hero_skill_activedes1_") :]
+                            if cand.isdigit():
+                                sid = cand
+                                break
+        if sid:
+            skills_obj = {}
+            for slot_key, n_f, d_f in [
+                ("main", "activename", "activedes1"),
+                ("p1", "passive1name", "passive1des"),
+                ("p2", "passive2name", "passive2des"),
+                ("p3", "passive3name", "passive3des"),
+                ("p4", "passive4name", "passive4des"),
+            ]:
+                sname = _strip_tags(loc.get(f"hero_hero_skill_{n_f}_{sid}", "")).strip()
+                sdesc = _strip_tags(loc.get(f"hero_hero_skill_{d_f}_{sid}", "")).strip()
+                if sname or sdesc:
+                    skills_obj[slot_key] = {"name": sname, "before": sdesc, "after": sdesc}
+            cur_skills = c.get("skills") or {}
+            if skills_obj and len(skills_obj) >= len(cur_skills) and skills_obj != cur_skills:
+                c["skills"] = skills_obj
+                char_changed = True
+                print(f"Updated SP skills (Localize sid={sid}) for {cid} ({c.get('name')}): {list(skills_obj.keys())}")
 
         if char_changed:
             updated += 1
@@ -604,27 +614,42 @@ def add_new_heroes(chars: list, b_hero: bytes, b_skill: bytes | None, loc: dict)
             continue
         cid = f"hero-{hid}"
         if cid in existing_ids or _norm_name(name_ja) in existing_names:
-            ex_c = next((c for c in chars if c.get("id") == cid or _norm_name(c.get("name")) == _norm_name(name_ja)), None)
-            if ex_c and not ex_c.get("skills") and hid in skills_map:
-                tiers = skills_map.get(hid, [])
-                first_t, last_t = (tiers[0] if tiers else {}), (tiers[-1] if tiers else {})
-                skills_obj = {}
-                for slot_key, n_f, d_f in [
-                    ("main", "activename", "activedes1"),
-                    ("p1", "passive1name", "passive1des"),
-                    ("p2", "passive2name", "passive2des"),
-                    ("p3", "passive3name", "passive3des"),
-                    ("p4", "passive4name", "passive4des"),
-                ]:
-                    sname = last_t.get(n_f) or first_t.get(n_f) or ""
-                    sbefore = first_t.get(d_f) or ""
-                    safter = last_t.get(d_f) or sbefore
-                    if sname or safter:
-                        skills_obj[slot_key] = {"name": sname, "before": sbefore, "after": safter}
-                if skills_obj:
-                    ex_c["skills"] = skills_obj
+            ex_c = next((c for c in chars if c.get("id") == cid), None) or next(
+                (c for c in chars if _norm_name(c.get("name")) == _norm_name(name_ja)), None
+            )
+            if ex_c:
+                ex_changed = False
+                if ex_c.get("id") == cid and name_ja != ex_c.get("name"):
+                    old_name = ex_c.get("name") or ""
+                    ex_c["name"] = name_ja
+                    if not ex_c.get("shortName") or ex_c.get("shortName") == old_name:
+                        ex_c["shortName"] = name_ja
+                    existing_names.add(_norm_name(name_ja))
+                    ex_changed = True
+                    print(f"Updated character name: {cid} ({old_name} -> {name_ja})")
+                if hid in skills_map:
+                    tiers = skills_map.get(hid, [])
+                    first_t, last_t = (tiers[0] if tiers else {}), (tiers[-1] if tiers else {})
+                    skills_obj = {}
+                    for slot_key, n_f, d_f in [
+                        ("main", "activename", "activedes1"),
+                        ("p1", "passive1name", "passive1des"),
+                        ("p2", "passive2name", "passive2des"),
+                        ("p3", "passive3name", "passive3des"),
+                        ("p4", "passive4name", "passive4des"),
+                    ]:
+                        sname = last_t.get(n_f) or first_t.get(n_f) or ""
+                        sbefore = first_t.get(d_f) or ""
+                        safter = last_t.get(d_f) or sbefore
+                        if sname or safter:
+                            skills_obj[slot_key] = {"name": sname, "before": sbefore, "after": safter}
+                    cur_skills = ex_c.get("skills") or {}
+                    if skills_obj and len(skills_obj) >= len(cur_skills) and skills_obj != cur_skills:
+                        ex_c["skills"] = skills_obj
+                        ex_changed = True
+                        print(f"Updated skills for existing character: {cid} ({name_ja})")
+                if ex_changed:
                     added += 1
-                    print(f"Populated skills for existing character: {cid} ({name_ja})")
             continue
 
         tiers = skills_map.get(hid, [])
@@ -770,7 +795,8 @@ def update_beasts(systems: dict, b_ms: bytes, loc: dict) -> int:
     return added
 
 
-def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dict) -> int:
+def update_artifacts(systems: dict, b_art: bytes | None, b_attr: bytes | None, loc: dict) -> int:
+    RARITY_BY_PREFIX = {"1": "N", "2": "R", "3": "SR", "4": "SSR", "5": "UR", "6": "UR+"}
     artifacts = systems.setdefault("artifacts", [])
     by_name = {_norm_name(a.get("name")): a for a in artifacts if a.get("name")}
     known_attrs = {m.group(1).decode("ascii") for m in re.finditer(rb"intr_([a-z0-9_]+)", b_attr)} if b_attr else set()
@@ -781,23 +807,62 @@ def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dic
         if b0 < 0xC0: return ((b0 & 0x3F) << 8) | buf[idx + 1], idx + 2
         return ((b0 & 0x3F) << 16) | (buf[idx + 1] << 8) | buf[idx + 2], idx + 3
 
-    art_matches = list(re.finditer(rb"artifact_name_\d+", b_art))
-    art_chunks = {}
-    for i, m in enumerate(art_matches):
-        klen = b_art[m.start() - 1]
-        nkey = b_art[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
-        if not nkey.startswith("artifact_name_"):
-            continue
-        aid = nkey[len("artifact_name_") :]
-        end = art_matches[i + 1].start() if i + 1 < len(art_matches) else len(b_art)
-        art_chunks.setdefault(aid, []).append(b_art[m.start() : end])
+    def _collect_jz(aid: str) -> list:
+        slots = []
+        for slot in range(1, 10):
+            sname = _strip_tags(loc.get(f"artifact_jz_name_{aid}{slot:03d}", "")).strip()
+            texts = []
+            for lv in range(1, 20):
+                t = _strip_tags(loc.get(f"artifact_jz_text_{aid}{slot:02d}{lv:03d}", "")).strip()
+                if t and t != "なし":
+                    texts.append({"lv": lv, "desc": t})
+            if sname or texts:
+                slot_obj = {"slot": slot, "name": sname}
+                if texts:
+                    slot_obj["levels"] = texts
+                slots.append(slot_obj)
+        return slots
 
-    added = 0
-    for aid, chunks in art_chunks.items():
-        name_ja = (loc.get(f"artifact_name_{aid}") or "").strip()
-        if not name_ja or "テスト" in name_ja or _norm_name(name_ja) in by_name:
+    art_chunks = {}
+    if b_art:
+        art_matches = list(re.finditer(rb"artifact_name_\d+", b_art))
+        for i, m in enumerate(art_matches):
+            klen = b_art[m.start() - 1]
+            nkey = b_art[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
+            if not nkey.startswith("artifact_name_"):
+                continue
+            aid = nkey[len("artifact_name_") :]
+            end = art_matches[i + 1].start() if i + 1 < len(art_matches) else len(b_art)
+            art_chunks.setdefault(aid, []).append(b_art[m.start() : end])
+
+    # Localize.json にのみ先行追加されているアーティファクト (例: 専用神器) も補完対象に含める
+    all_aids = list(art_chunks.keys())
+    seen_aids = set(all_aids)
+    loc_aids = sorted(
+        [k[len("artifact_name_") :] for k in loc if re.match(r"^artifact_name_\d+$", k)],
+        key=lambda x: int(x),
+    )
+    for aid in loc_aids:
+        if aid not in seen_aids:
+            all_aids.append(aid)
+            seen_aids.add(aid)
+
+    changed = 0
+    for aid in all_aids:
+        name_ja = _strip_tags(loc.get(f"artifact_name_{aid}", "")).strip()
+        if not name_ja or "テスト" in name_ja:
             continue
-        des_ja = _strip_tags(loc.get(f"artifact_des_{aid}", ""))
+
+        des_ja = _strip_tags(loc.get(f"artifact_des_{aid}", "")).strip()
+        jz_slots = _collect_jz(aid)
+        jz_summary_parts = []
+        for sl in jz_slots:
+            if sl.get("levels"):
+                top_desc = sl["levels"][-1]["desc"]
+                jz_summary_parts.append(f"【{sl['name']}】{top_desc}" if sl.get("name") else top_desc)
+        jz_summary = " / ".join(jz_summary_parts)
+
+        chunks = art_chunks.get(aid, [])
         attr_by_key = {}
         for ch in chunks:
             for m_tok in re.finditer(rb"[a-z][a-z0-9_]{1,20}", ch):
@@ -815,18 +880,46 @@ def update_artifacts(systems: dict, b_art: bytes, b_attr: bytes | None, loc: dic
             fmt = (lambda v: f"{v/10.0:g}%") if "pro" in k else str
             attrs_out.append({"key": k, "name_ja": k_ja, "base": fmt(vals[0]), "max": fmt(vals[-1]), "values": [fmt(v) for v in vals]})
             eff_parts.append(f"{k_ja} {fmt(vals[0])}〜{fmt(vals[-1])}")
-        artifacts.append({
-            "name": name_ja,
-            "rarity": "-",
-            "cost": "-",
-            "effect": " / ".join(eff_parts),
-            "note": des_ja,
-            "attributes": attrs_out,
-        })
-        by_name[_norm_name(name_ja)] = artifacts[-1]
-        added += 1
-        print(f"Added new artifact: {name_ja}")
-    return added
+
+        norm = _norm_name(name_ja)
+        effect_str = " / ".join(eff_parts) if eff_parts else jz_summary
+        note_str = des_ja or jz_summary
+        rarity_str = RARITY_BY_PREFIX.get(aid[0], "-")
+
+        if norm not in by_name:
+            entry = {
+                "name": name_ja,
+                "rarity": rarity_str,
+                "cost": "-",
+                "effect": effect_str,
+                "note": note_str,
+                "attributes": attrs_out,
+            }
+            if jz_slots:
+                entry["jzEffects"] = jz_slots
+            artifacts.append(entry)
+            by_name[norm] = entry
+            changed += 1
+            print(f"Added new artifact: {name_ja} (ID:{aid})")
+        else:
+            existing = by_name[norm]
+            ex_changed = False
+            if jz_slots and existing.get("jzEffects") != jz_slots:
+                existing["jzEffects"] = jz_slots
+                ex_changed = True
+            if attrs_out and not existing.get("attributes"):
+                existing["attributes"] = attrs_out
+                ex_changed = True
+            if effect_str and not existing.get("effect"):
+                existing["effect"] = effect_str
+                ex_changed = True
+            if note_str and not existing.get("note"):
+                existing["note"] = note_str
+                ex_changed = True
+            if ex_changed:
+                changed += 1
+                print(f"Updated artifact: {name_ja} (ID:{aid})")
+    return changed
 
 
 
@@ -1071,7 +1164,7 @@ def update_spirits(systems: dict, b_shenshu: bytes, loc: dict) -> int:
     return added
 
 
-def update_kourei(systems: dict, b_yl: bytes, loc: dict) -> int:
+def update_kourei(systems: dict, b_yl: bytes | None, loc: dict) -> int:
     RARITY_BY_PREFIX = {"3": "SR", "4": "SSR", "5": "UR", "6": "UR+", "7": "SP"}
     kourei = systems.setdefault("kourei", [])
     by_name = {_norm_name(k.get("name")): k for k in kourei if k.get("name")}
@@ -1088,17 +1181,28 @@ def update_kourei(systems: dict, b_yl: bytes, loc: dict) -> int:
         items.sort(key=lambda x: x[0])
         return [{"level": lv, "desc_ja": txt} for lv, txt in items]
 
+    # b_yl 起点の ID に加えて、Localize.json にのみ先行追加された yl_name_<id> も補完対象に含める
+    candidate_yids = []
     seen = set()
+    if b_yl:
+        for m in re.finditer(rb"yl_name_(\d+)", b_yl):
+            klen = b_yl[m.start() - 1]
+            nkey = b_yl[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
+            if not nkey.startswith("yl_name_"):
+                continue
+            yid = nkey[len("yl_name_") :]
+            if yid.isdigit() and yid not in seen:
+                seen.add(yid)
+                candidate_yids.append(yid)
+    for k in sorted([k for k in loc if re.match(r"^yl_name_\d+$", k)], key=lambda x: int(x[len("yl_name_") :])):
+        yid = k[len("yl_name_") :]
+        if yid not in seen:
+            seen.add(yid)
+            candidate_yids.append(yid)
+
     changed = 0
-    for m in re.finditer(rb"yl_name_(\d+)", b_yl):
-        klen = b_yl[m.start() - 1]
-        nkey = b_yl[m.start() : m.start() + klen].decode("utf-8", errors="ignore")
-        if not nkey.startswith("yl_name_"):
-            continue
-        yid = nkey[len("yl_name_") :]
-        if not yid.isdigit() or yid in seen:
-            continue
-        seen.add(yid)
+    for yid in candidate_yids:
+        nkey = f"yl_name_{yid}"
         name_ja = _strip_tags(loc.get(nkey, "")).strip()
         if not name_ja or "テスト" in name_ja:
             continue
@@ -1328,11 +1432,10 @@ def main():
 
     b_art = load_bin("artifact", bin_map, build_id, args.local_dir)
     b_attr = load_bin("heroattr", bin_map, build_id, args.local_dir)
-    if b_art:
-        n_art = update_artifacts(systems, b_art, b_attr, loc)
-        if n_art:
-            print(f"Added {n_art} new artifacts.")
-            changed = True
+    n_art = update_artifacts(systems, b_art, b_attr, loc)
+    if n_art:
+        print(f"Updated artifacts: {n_art} entries.")
+        changed = True
 
     b_shenshu = load_bin("shenshu", bin_map, build_id, args.local_dir)
     if b_shenshu:
@@ -1347,11 +1450,10 @@ def main():
         changed = True
 
     b_yl = load_bin("yingling", bin_map, build_id, args.local_dir)
-    if b_yl:
-        n_yl = update_kourei(systems, b_yl, loc)
-        if n_yl:
-            print(f"Updated kourei: {n_yl} entries.")
-            changed = True
+    n_yl = update_kourei(systems, b_yl, loc)
+    if n_yl:
+        print(f"Updated kourei: {n_yl} entries.")
+        changed = True
 
     if changed:
         with open(chars_path, "w", encoding="utf-8") as f:
