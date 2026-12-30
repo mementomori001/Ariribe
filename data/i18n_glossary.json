@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-23",
-    "total": 723,
+    "updatedAt": "2026-12-30",
+    "total": 727,
     "languages": [
       {
         "code": "ja",
@@ -3972,6 +3972,42 @@
       "ko": "사랑의 입맞춤",
       "en": "Love's Kiss",
       "zh": "愛之吻"
+    },
+    {
+      "id": "buff_showname_aqbless",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "女神の祝福",
+      "ko": "여신의 축복",
+      "en": "Goddess's Blessing",
+      "zh": "女神的祝福"
+    },
+    {
+      "id": "buff_showname_aqfeather",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "水の羽衣",
+      "ko": "물의 날개옷",
+      "en": "Water Robe",
+      "zh": "水之羽衣"
+    },
+    {
+      "id": "buff_showname_aqflower_mark",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "花鳥の印",
+      "ko": "화조의 인장",
+      "en": "Flower and Bird Mark",
+      "zh": "花鳥印記"
+    },
+    {
+      "id": "buff_showname_aqwater",
+      "category": "バフ・状態異常",
+      "sub": "戦闘効果",
+      "ja": "聖水",
+      "ko": "성수",
+      "en": "Holy Water",
+      "zh": "聖水"
     },
     {
       "id": "buff_showname_atkdrop",
