@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updatedAt": "2026-12-30",
-    "total": 727,
+    "updatedAt": "2026-12-31",
+    "total": 730,
     "languages": [
       {
         "code": "ja",
@@ -1001,6 +1001,39 @@
       "zh": "繆(蒼海公主)",
       "linkView": "char-detail",
       "linkId": "hero-67102"
+    },
+    {
+      "id": "hero-67202",
+      "category": "キャラクター",
+      "sub": "SP / 無上属性",
+      "ja": "アクア",
+      "ko": "아쿠아",
+      "en": "Aqua",
+      "zh": "阿克婭",
+      "linkView": "char-detail",
+      "linkId": "hero-67202"
+    },
+    {
+      "id": "hero-67401",
+      "category": "キャラクター",
+      "sub": "SP / 無上属性",
+      "ja": "ダクネス",
+      "ko": "다크니스",
+      "en": "Darkness",
+      "zh": "達克妮絲",
+      "linkView": "char-detail",
+      "linkId": "hero-67401"
+    },
+    {
+      "id": "hero-1567",
+      "category": "キャラクター",
+      "sub": "SP / 無上属性",
+      "ja": "めぐみん&ゆんゆん",
+      "ko": "메구밍&융융",
+      "en": "Megumin&Yunyun",
+      "zh": "惠惠&芸芸",
+      "linkView": "char-detail",
+      "linkId": "hero-1567"
     },
     {
       "id": "kikou",
